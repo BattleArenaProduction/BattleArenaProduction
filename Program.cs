@@ -1,10 +1,9 @@
-﻿
 /**************************************************************
  * Course: DEV110
  * Instructor: Phil Duncan
  * Term: Fall 2026
  *
- * Programmer: 
+ * Programmer: Pod 1
  * Assignment: Avatar Battle System
  *
  * Description:
@@ -12,12 +11,12 @@
  * turn-based battle of up to seven exchanges.
  * Determines a winner and supports repeated playtesting
  * of Attack, Defense, and Health allocations.
+ * Added matchNumber features.
  *
  * Revision  Date        Comment
  * --------  ----------  -------------------------------
- * 1.0       11/18/2026  Initial prototype
+ * 1.0       11/18/2026  Initial Commit
  **************************************************************/
-
 
 using static System.Console;
 using static System.IO.File;
@@ -38,9 +37,7 @@ namespace AvatarBattleArena
             bool keepPlaying = true;
             bool avatarOneStarts = true;
             int menuChoice;
-
-            //int matchCounter = 0;
-            int matchNumber = 0;
+            int matchNumber = 1;
             WriteLine(Directory.GetCurrentDirectory());
             WriteLine(
                 "================================\n" +
@@ -53,14 +50,10 @@ namespace AvatarBattleArena
 
             while (keepPlaying)
             {
-                matchNumber++;
-
                 RunBattle(
                     avatarOne,
                     avatarTwo,
                     avatarOneStarts,
-
-                    //matchCounter
                     matchNumber
                 );
 
@@ -77,7 +70,7 @@ namespace AvatarBattleArena
 
                 if (menuChoice == 1)
                 {
-                    matchCounter++;
+                    //matchCounter++;
                     WriteLine(
                         "\nPreparing another battle..."
                     );
@@ -91,6 +84,8 @@ namespace AvatarBattleArena
                 {
                     keepPlaying = false;
                 }
+
+                matchNumber++;
             }
 
             WriteLine(
@@ -256,7 +251,6 @@ namespace AvatarBattleArena
             string[] avatarOne,
             string[] avatarTwo,
             bool avatarOneStarts,
-            //int matchCounter)
             int matchNumber)
         {
             const int MaximumExchanges = 7;
@@ -290,15 +284,10 @@ namespace AvatarBattleArena
             WriteLine(
                 "\n================================\n" +
                 "          BATTLE BEGINS!        \n" +
-
-                //"================================" +
-                //$"          MATCH #{matchCounter}             " +
-                //$" {avatarOne} vs. {avatarTwo} " +
                 "================================\n" +
                 "               MATCH #" + matchNumber + "\n" +
                 "   " + names[0] + "  vs. " + names[1] + "\n" +
                 "================================"
-
             );
 
             DisplayAvatar(avatarOne);
