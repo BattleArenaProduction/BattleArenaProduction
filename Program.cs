@@ -11,11 +11,11 @@
  * turn-based battle of up to seven exchanges.
  * Determines a winner and supports repeated playtesting
  * of Attack, Defense, and Health allocations.
- * Added matchNumber features.
  *
  * Revision  Date        Comment
  * --------  ----------  -------------------------------
  * 1.0       11/18/2026  Initial Commit
+ * 1.1       12/8/2026   Fixed matches getting stuck at 6.
  **************************************************************/
 
 using static System.Console;
@@ -38,6 +38,7 @@ namespace AvatarBattleArena
             bool avatarOneStarts = true;
             int menuChoice;
             int matchNumber = 1;
+          
             WriteLine(Directory.GetCurrentDirectory());
             WriteLine(
                 "================================\n" +
@@ -50,6 +51,8 @@ namespace AvatarBattleArena
 
             while (keepPlaying)
             {
+                matchNumber++;
+
                 RunBattle(
                     avatarOne,
                     avatarTwo,
@@ -57,8 +60,23 @@ namespace AvatarBattleArena
                     matchNumber
                 );
 
-                //Each time a battle ends, the program switches which avatar gets to go first next time.
-                avatarOneStarts = !avatarOneStarts;
+                 //Ask the player if they want to switch the starting attacker
+                Write("\nWould you like to switch the starting attacker for the next match? y/n: ");
+                string switchStarter = ReadLine().Trim().ToUpper() ?? "";
+
+                if (switchStarter == "Y")
+                {
+                    avatarOneStarts = !avatarOneStarts;
+                    WriteLine("The starting attacker has been swapped.");
+                }
+                else if (switchStarter == "N")
+                {
+                    WriteLine("The current starting attacker will remain.");
+                }
+                else 
+                {
+                    WriteLine("Invalid input. The starting attacker will remain the same by default.");
+                }
 
                 WriteLine(
                     "\n1. Fight again\n" +
@@ -74,6 +92,7 @@ namespace AvatarBattleArena
                     WriteLine(
                         "\nPreparing another battle..."
                     );
+                    WriteLine("Same matchup: " + avatarOne[0]+" VS. "+ avatarTwo[0]);
                 }
                 else if (menuChoice == 2)
                 {
@@ -288,6 +307,7 @@ namespace AvatarBattleArena
                 "               MATCH #" + matchNumber + "\n" +
                 "   " + names[0] + "  vs. " + names[1] + "\n" +
                 "================================"
+
             );
 
             DisplayAvatar(avatarOne);
