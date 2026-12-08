@@ -19,7 +19,7 @@
  * --------  ----------  -------------------------------
  * 1.0       11/18/2026  Initial prototype
  * 1.1       11/29/2026  Added Match Counter and removed previous warnings
- * 2.0       12/01/2026  Added inventory system 
+ * 2.0       12/01/2026  Added inventory system
  * 2.1       12/02/2026  Added a random selection of 3 weapons
  *                       to choose from before beginning a match
  * 2.2       12/03/2026  Added random critical hits and announcements
