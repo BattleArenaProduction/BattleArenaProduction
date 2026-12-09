@@ -17,13 +17,6 @@
  * Revision  Date        Comment
  * --------  ----------  -------------------------------
  * 1.0       11/18/2026  Initial prototype
- * 1.1       11/29/2026  Added Match Counter and removed previous warnings
- * 2.0       12/01/2026  Added inventory system
- * 2.1       12/02/2026  Added a random selection of 3 weapons
- *                       to choose from before beginning a match
- * 2.2       12/03/2026  Added random critical hits and announcements
- * 3.0       12/08/2026  Added avatar builder with file
- *                       persistence
  **************************************************************/
 
 using System;
@@ -84,16 +77,8 @@ namespace AvatarBattleArena
             bool keepPlaying = true;
             bool avatarOneStarts = true;
             int menuChoice;
-            int startChoice;
-            int matchCounter = 0;
-            Random random = new Random();
-            int[] offeredWeapons;
-            bool doneBuilding;
-
-            // Equipment choices: [0]=weapon, [1]=armor
-            int[] gearOne = new int[2];
-            int[] gearTwo = new int[2];
-
+            int matchNumber = 0;
+            WriteLine(Directory.GetCurrentDirectory());
             WriteLine(
                 "================================\n" +
                 "       AVATAR BATTLE ARENA      \n" +
@@ -146,7 +131,7 @@ namespace AvatarBattleArena
 
             while (keepPlaying)
             {
-                matchCounter++;
+                matchNumber++;
 
                 // Offer the same three random weapons
                 // to both avatars before each match
@@ -200,232 +185,28 @@ namespace AvatarBattleArena
 
                 WriteLine(
                     "\n1. Fight again\n" +
-                    "2. Change equipment\n" +
-                    "3. Import different avatars\n" +
-                    "4. Build a new avatar\n" +
-                    "5. Exit"
+                    "2. Import different avatars\n" +
+                    "3. Exit"
                 );
 
                 menuChoice = ReadMenuChoice();
 
-                switch (menuChoice)
+                if (menuChoice == 1)
                 {
-                    case 1:
-                        WriteLine(
-                            "\nPreparing another battle..."
-                        );
-                        break;
-                    case 2:
-                        WriteLine("\n--- Change Armor for " +
-                            avatarOne[0] + " ---");
-                        gearOne[1] = PickItem(
-                            armors, "armor"
-                        );
-                        WriteLine("\n--- Change Armor for " +
-                            avatarTwo[0] + " ---");
-                        gearTwo[1] = PickItem(
-                            armors, "armor"
-                        );
-                        break;
-                    case 3:
-                        avatarOne =
-                            ImportAvatar("Avatar 1");
-                        avatarTwo =
-                            ImportAvatar("Avatar 2");
-                        WriteLine("\n--- Choose Armor for " +
-                            avatarOne[0] + " ---");
-                        gearOne[1] = PickItem(
-                            armors, "armor"
-                        );
-                        WriteLine("\n--- Choose Armor for " +
-                            avatarTwo[0] + " ---");
-                        gearTwo[1] = PickItem(
-                            armors, "armor"
-                        );
-                        matchCounter = 0;
-                        break;
-                    case 4:
-                        BuildAvatar();
-                        break;
-                    default:
-                        // Player chose to exit
-                        keepPlaying = false;
-                        break;
-                }
-            }
 
-            WriteLine(
-                "\nThanks for playing!\n" +
-                "Press a key to continue..."
-            );
-
-            ReadKey();
-
-            //DeBug Break
-        }
-
-        /*
-         * Builds a new avatar card curated by the player, 
-         * then saves it to a .txt file.
-         * Card format includes:
-         * Name, Description, Attack, Defense, Health.
-         */
-        static void BuildAvatar()
-        {
-            const int TotalPoints = 100;
-            const int MinimumAttribute = 5;
-            const int MaximumAttribute = 90;
-
-            string name;
-            string description;
-            int attack;
-            int defense;
-            int health;
-            int remaining;
-            string fileName;
-            string input;
-            bool valid;
-            string[] card = new string[5];
-            int defenseMax;
-
-            WriteLine(
-                "\n================================\n" +
-                "        AVATAR BUILDER          \n" +
-                "================================"
-            );
-
-            // Get name
-            name = "";
-
-            while (string.IsNullOrWhiteSpace(name))
-            {
-                Write("\nEnter avatar name: ");
-                name = ReadLine() ?? "";
-
-                if (string.IsNullOrWhiteSpace(name))
-                {
-                    WriteLine("Name cannot be empty.");
-                }
-            }
-
-            // Get description
-            description = "";
-
-            while (
-                string.IsNullOrWhiteSpace(description))
-            {
-                Write("Enter description: ");
-                description = ReadLine() ?? "";
-
-                if (
-                    string.IsNullOrWhiteSpace(description))
-                {
                     WriteLine(
-                        "Description cannot be empty."
+                        "\nPreparing another battle..."
                     );
                 }
-            }
-
-            WriteLine(
-                "\nDistribute " + TotalPoints +
-                " points across Attack, Defense," +
-                " and Health."
-            );
-            WriteLine(
-                "Each stat must be between " +
-                MinimumAttribute + " and " +
-                MaximumAttribute + "."
-            );
-
-            // Get Attack
-            attack = 0;
-            valid = false;
-
-            while (!valid)
-            {
-                Write(
-                    "\nAttack (" + MinimumAttribute +
-                    "-" + MaximumAttribute + "): "
-                );
-                input = ReadLine() ?? "";
-
-                valid = int.TryParse(
-                    input, out attack
-                );
-
-                if (valid)
+                else if (menuChoice == 2)
                 {
-                    valid =
-                        attack >= MinimumAttribute &&
-                        attack <= MaximumAttribute;
+                    avatarOne = ImportAvatar("Avatar 1");
+                    avatarTwo = ImportAvatar("Avatar 2");
                 }
-
-                if (!valid)
+                else
                 {
-                    WriteLine(
-                        "Enter a number between " +
-                        MinimumAttribute + " and " +
-                        MaximumAttribute + "."
-                    );
+                    keepPlaying = false;
                 }
-            }
-
-            // Get Defense
-            remaining = TotalPoints - attack;
-            defense = 0;
-            valid = false;
-
-            // Upper limit: leave enough for Health
-            defenseMax = remaining - MinimumAttribute;
-
-            if (defenseMax > MaximumAttribute)
-            {
-                defenseMax = MaximumAttribute;
-            }
-
-            while (!valid)
-            {
-                Write(
-                    "\nDefense (" + MinimumAttribute +
-                    "-" + defenseMax + ")" +
-                    " [" + remaining +
-                    " points left]: "
-                );
-                input = ReadLine() ?? "";
-
-                valid = int.TryParse(
-                    input, out defense
-                );
-
-                if (valid)
-                {
-                    valid =
-                        defense >= MinimumAttribute &&
-                        defense <= defenseMax;
-                }
-
-                if (!valid)
-                {
-                    WriteLine(
-                        "Enter a number between " +
-                        MinimumAttribute + " and " +
-                        defenseMax + "."
-                    );
-                }
-            }
-
-            // Health is whatever remains
-            health = TotalPoints - attack - defense;
-
-            if (health < MinimumAttribute ||
-                health > MaximumAttribute)
-            {
-                WriteLine(
-                    "\nRemaining points (" + health +
-                    ") fall outside the allowed" +
-                    " range. Try again."
-                );
-                return;
             }
 
             WriteLine(
@@ -1299,7 +1080,7 @@ namespace AvatarBattleArena
         }
 
         /*
-		 * Accepts a menu selection between 1 and 5.
+		 * Accepts a menu selection between 1 and 3.
 		 *
 		 * Output: A validated integer menu choice.
 		 */
@@ -1311,8 +1092,8 @@ namespace AvatarBattleArena
 
             while (!validChoice)
             {
-                Write("\nYour choice (1-5): ");
-                input = ReadLine() ?? "";
+                Write("\nYour choice (1-3): ");
+                input = Console.ReadLine() ?? "";
 
                 validChoice = int.TryParse(
                     input, out choice
@@ -1321,13 +1102,13 @@ namespace AvatarBattleArena
                 if (validChoice)
                 {
                     validChoice =
-                        choice >= 1 && choice <= 5;
+                        choice >= 1 && choice <= 3;
                 }
 
                 if (!validChoice)
                 {
                     WriteLine(
-                        "Please enter 1 through 5."
+                        "Please enter 1, 2, or 3."
                     );
                 }
             }
