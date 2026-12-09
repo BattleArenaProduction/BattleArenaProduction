@@ -1,5 +1,4 @@
-﻿
-/**************************************************************
+﻿/**************************************************************
  * Course: DEV110
  * Instructor: Phil Duncan
  * Term: Fall 2026
@@ -19,10 +18,12 @@
  * --------  ----------  -------------------------------
  * 1.0       11/18/2026  Initial prototype
  * 1.1       11/29/2026  Added Match Counter and removed previous warnings
- * 2.0       12/01/2026  Added inventory system 
+ * 2.0       12/01/2026  Added inventory system
  * 2.1       12/02/2026  Added a random selection of 3 weapons
  *                       to choose from before beginning a match
  * 2.2       12/03/2026  Added random critical hits and announcements
+ * 3.0       12/08/2026  Added avatar builder with file
+ *                       persistence
  **************************************************************/
 
 using System;
@@ -83,9 +84,11 @@ namespace AvatarBattleArena
             bool keepPlaying = true;
             bool avatarOneStarts = true;
             int menuChoice;
+            int startChoice;
             int matchCounter = 0;
             Random random = new Random();
             int[] offeredWeapons;
+            bool doneBuilding;
 
             // Equipment choices: [0]=weapon, [1]=armor
             int[] gearOne = new int[2];
@@ -96,6 +99,39 @@ namespace AvatarBattleArena
                 "       AVATAR BATTLE ARENA      \n" +
                 "================================"
             );
+
+            // Pre-game menu: build or import
+            doneBuilding = false;
+
+            while (!doneBuilding)
+            {
+                WriteLine(
+                    "\n1. Import avatars and battle\n" +
+                    "2. Build a new avatar\n" +
+                    "3. Exit"
+                );
+
+                Write("Your choice (1-3): ");
+                startChoice = 0;
+
+                int.TryParse(
+                    ReadLine() ?? "", out startChoice
+                );
+
+                switch (startChoice)
+                {
+                    case 1:
+                        doneBuilding = true;
+                        break;
+                    case 2:
+                        BuildAvatar();
+                        break;
+                    default:
+                        WriteLine("\nGoodbye!");
+                        ReadKey();
+                        return;
+                }
+            }
 
             avatarOne = ImportAvatar("Avatar 1");
             avatarTwo = ImportAvatar("Avatar 2");
@@ -166,7 +202,8 @@ namespace AvatarBattleArena
                     "\n1. Fight again\n" +
                     "2. Change equipment\n" +
                     "3. Import different avatars\n" +
-                    "4. Exit"
+                    "4. Build a new avatar\n" +
+                    "5. Exit"
                 );
 
                 menuChoice = ReadMenuChoice();
@@ -207,6 +244,9 @@ namespace AvatarBattleArena
                         );
                         matchCounter = 0;
                         break;
+                    case 4:
+                        BuildAvatar();
+                        break;
                     default:
                         // Player chose to exit
                         keepPlaying = false;
@@ -220,6 +260,236 @@ namespace AvatarBattleArena
             );
 
             ReadKey();
+
+            //DeBug Break
+        }
+
+        /*
+         * Builds a new avatar card curated by the player, 
+         * then saves it to a .txt file.
+         * Card format includes:
+         * Name, Description, Attack, Defense, Health.
+         */
+        static void BuildAvatar()
+        {
+            const int TotalPoints = 100;
+            const int MinimumAttribute = 5;
+            const int MaximumAttribute = 90;
+
+            string name;
+            string description;
+            int attack;
+            int defense;
+            int health;
+            int remaining;
+            string fileName;
+            string input;
+            bool valid;
+            string[] card = new string[5];
+            int defenseMax;
+
+            WriteLine(
+                "\n================================\n" +
+                "        AVATAR BUILDER          \n" +
+                "================================"
+            );
+
+            // Get name
+            name = "";
+
+            while (string.IsNullOrWhiteSpace(name))
+            {
+                Write("\nEnter avatar name: ");
+                name = ReadLine() ?? "";
+
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    WriteLine("Name cannot be empty.");
+                }
+            }
+
+            // Get description
+            description = "";
+
+            while (
+                string.IsNullOrWhiteSpace(description))
+            {
+                Write("Enter description: ");
+                description = ReadLine() ?? "";
+
+                if (
+                    string.IsNullOrWhiteSpace(description))
+                {
+                    WriteLine(
+                        "Description cannot be empty."
+                    );
+                }
+            }
+
+            WriteLine(
+                "\nDistribute " + TotalPoints +
+                " points across Attack, Defense," +
+                " and Health."
+            );
+            WriteLine(
+                "Each stat must be between " +
+                MinimumAttribute + " and " +
+                MaximumAttribute + "."
+            );
+
+            // Get Attack
+            attack = 0;
+            valid = false;
+
+            while (!valid)
+            {
+                Write(
+                    "\nAttack (" + MinimumAttribute +
+                    "-" + MaximumAttribute + "): "
+                );
+                input = ReadLine() ?? "";
+
+                valid = int.TryParse(
+                    input, out attack
+                );
+
+                if (valid)
+                {
+                    valid =
+                        attack >= MinimumAttribute &&
+                        attack <= MaximumAttribute;
+                }
+
+                if (!valid)
+                {
+                    WriteLine(
+                        "Enter a number between " +
+                        MinimumAttribute + " and " +
+                        MaximumAttribute + "."
+                    );
+                }
+            }
+
+            // Get Defense
+            remaining = TotalPoints - attack;
+            defense = 0;
+            valid = false;
+
+            // Upper limit: leave enough for Health
+            defenseMax = remaining - MinimumAttribute;
+
+            if (defenseMax > MaximumAttribute)
+            {
+                defenseMax = MaximumAttribute;
+            }
+
+            while (!valid)
+            {
+                Write(
+                    "\nDefense (" + MinimumAttribute +
+                    "-" + defenseMax + ")" +
+                    " [" + remaining +
+                    " points left]: "
+                );
+                input = ReadLine() ?? "";
+
+                valid = int.TryParse(
+                    input, out defense
+                );
+
+                if (valid)
+                {
+                    valid =
+                        defense >= MinimumAttribute &&
+                        defense <= defenseMax;
+                }
+
+                if (!valid)
+                {
+                    WriteLine(
+                        "Enter a number between " +
+                        MinimumAttribute + " and " +
+                        defenseMax + "."
+                    );
+                }
+            }
+
+            // Health is whatever remains
+            health = TotalPoints - attack - defense;
+
+            if (health < MinimumAttribute ||
+                health > MaximumAttribute)
+            {
+                WriteLine(
+                    "\nRemaining points (" + health +
+                    ") fall outside the allowed" +
+                    " range. Try again."
+                );
+                return;
+            }
+
+            WriteLine(
+                "\nHealth assigned: " + health
+            );
+
+            // Show summary
+            WriteLine(
+                "\n--- Avatar Summary ---\n" +
+                "Name: " + name +
+                "\nDescription: " + description +
+                "\nAttack: " + attack +
+                "\nDefense: " + defense +
+                "\nHealth: " + health +
+                "\nTotal: " +
+                (attack + defense + health)
+            );
+
+            // Get file name
+            fileName = "";
+
+            while (string.IsNullOrWhiteSpace(fileName))
+            {
+                Write(
+                    "\nSave as (e.g. MyAvatar.txt): "
+                );
+                fileName = ReadLine() ?? "";
+
+                if (
+                    string.IsNullOrWhiteSpace(fileName))
+                {
+                    WriteLine(
+                        "File name cannot be empty."
+                    );
+                }
+            }
+
+            // Write card to file
+            card[0] = name;
+            card[1] = description;
+            card[2] = attack.ToString();
+            card[3] = defense.ToString();
+            card[4] = health.ToString();
+
+            try
+            {
+                WriteAllLines(fileName, card);
+
+                WriteLine(
+                    "\nAvatar saved to " + fileName
+                );
+            }
+            catch (IOException)
+            {
+                WriteLine(
+                    "Unable to save the file."
+                );
+            }
+            catch (UnauthorizedAccessException)
+            {
+                WriteLine(
+                    "Access to save was denied."
+                );
+            }
         }
 
         /*
@@ -1029,7 +1299,7 @@ namespace AvatarBattleArena
         }
 
         /*
-		 * Accepts a menu selection between 1 and 4.
+		 * Accepts a menu selection between 1 and 5.
 		 *
 		 * Output: A validated integer menu choice.
 		 */
@@ -1041,7 +1311,7 @@ namespace AvatarBattleArena
 
             while (!validChoice)
             {
-                Write("\nYour choice (1-4): ");
+                Write("\nYour choice (1-5): ");
                 input = ReadLine() ?? "";
 
                 validChoice = int.TryParse(
@@ -1051,13 +1321,13 @@ namespace AvatarBattleArena
                 if (validChoice)
                 {
                     validChoice =
-                        choice >= 1 && choice <= 4;
+                        choice >= 1 && choice <= 5;
                 }
 
                 if (!validChoice)
                 {
                     WriteLine(
-                        "Please enter 1, 2, 3, or 4."
+                        "Please enter 1 through 5."
                     );
                 }
             }
