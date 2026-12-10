@@ -1,10 +1,10 @@
-﻿
+
 /**************************************************************
  * Course: DEV110
  * Instructor: Phil Duncan
  * Term: Fall 2026
  *
- * Programmer: 
+ * Programmer: Sean Haycox
  * Assignment: Avatar Battle System
  *
  * Description:
@@ -15,9 +15,8 @@
  *
  * Revision  Date        Comment
  * --------  ----------  -------------------------------
- * 1.0       11/18/2026  Initial prototype
+ * 1.0       12/1/2026  Initial prototype
  **************************************************************/
-
 
 using static System.Console;
 using static System.IO.File;
@@ -26,7 +25,6 @@ namespace AvatarBattleArena
 {
     class BattleSystem
     {
-
         /*
 		 * Controls avatar selection, battle execution,
 		 * and the option to play additional battles.
@@ -37,9 +35,15 @@ namespace AvatarBattleArena
             string[] avatarTwo;
             bool keepPlaying = true;
             bool avatarOneStarts = true;
+            bool avatarOneWins = false;
             int menuChoice;
             int matchNumber = 0;
-            WriteLine(Directory.GetCurrentDirectory());
+            int repeatMatchNumber = 0;
+            int[] avatarOneGameStats = { 0, 0 };
+            int[] avatarTwoGameStats = { 0, 0 };
+            //GameStats defined as {Win, Loss}
+
+
             WriteLine(
                 "================================\n" +
                 "       AVATAR BATTLE ARENA      \n" +
@@ -52,8 +56,8 @@ namespace AvatarBattleArena
             while (keepPlaying)
             {
                 matchNumber++;
-
-                RunBattle(
+                repeatMatchNumber++;
+                avatarOneWins = RunBattle(
                     avatarOne,
                     avatarTwo,
                     avatarOneStarts,
@@ -62,6 +66,30 @@ namespace AvatarBattleArena
 
                 //Each time a battle ends, the program switches which avatar gets to go first next time.
                 avatarOneStarts = !avatarOneStarts;
+
+                if (avatarOneWins)
+                {
+                    avatarOneGameStats[0] += 1;
+                    avatarTwoGameStats[1] += 1;
+                }
+                else
+                {
+                    avatarTwoGameStats[0] += 1;
+                    avatarOneGameStats[1] += 1;
+                }
+
+                WriteLine("Avatar Game Scoreboard:");
+
+                WriteLine($"\n{avatarOne[0]}:" +
+                    $"\nWins: {avatarOneGameStats[0]}" +
+                    $"\nLosses: {avatarOneGameStats[1]}");
+
+                WriteLine($"\n{avatarTwo[0]}:" +
+                    $"\nWins: {avatarTwoGameStats[0]}" +
+                    $"\nLosses: {avatarTwoGameStats[1]}");
+
+                WriteLine($"\nGames between these two: {repeatMatchNumber}" +
+                    $"\n================================");
 
                 WriteLine(
                     "\n1. Fight again\n" +
@@ -80,6 +108,15 @@ namespace AvatarBattleArena
                 }
                 else if (menuChoice == 2)
                 {
+                    for (int i = 0; i < avatarOneGameStats.Length; i++)
+                    {
+                        avatarOneGameStats[i] = 0;
+                    }
+                    for (int i = 0; i < avatarOneGameStats.Length; i++)
+                    {
+                        avatarTwoGameStats[i] = 0;
+                    }
+                    repeatMatchNumber = 0;
                     avatarOne = ImportAvatar("Avatar 1");
                     avatarTwo = ImportAvatar("Avatar 2");
                 }
@@ -271,13 +308,14 @@ namespace AvatarBattleArena
 		 * The starting attacker alternates between
 		 * successive battles.
 		 */
-        static void RunBattle(
+        static bool RunBattle(
             string[] avatarOne,
             string[] avatarTwo,
             bool avatarOneStarts,
             int matchNumber)
         {
             const int MaximumExchanges = 7;
+            bool avatarOneWins = false;
 
             string[] names = new string[2];
             int[] attacks = new int[2];
@@ -309,10 +347,9 @@ namespace AvatarBattleArena
                 "\n================================\n" +
                 "          BATTLE BEGINS!        \n" +
                 "================================\n" +
-                "               MATCH #" + matchNumber + "\n" +
-                "   " + names[0] + "  vs. " + names[1] + "\n" +
+                $"            MATCH #{matchNumber}\n" +
+                $"   {names[0]} vs. {names[1]}\n" +
                 "================================"
-
             );
 
             DisplayAvatar(avatarOne);
@@ -420,12 +457,21 @@ namespace AvatarBattleArena
             }
 
             loser = 1 - winner;
+            if (winner == 0)
+            {
+                avatarOneWins = true;
+            }
+            else
+            {
+                avatarOneWins = false;
+            }
 
             AnnounceWinner(
                 names[winner],
                 names[loser],
                 remainingHealth[winner]
             );
+            return avatarOneWins;
         }
 
         /*
